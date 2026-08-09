@@ -7,6 +7,7 @@ import {
 } from '@fluentui/react-components';
 
 import { BarChartCard } from './charts/BarChartCard';
+import { ComboChartCard } from './charts/ComboChartCard';
 import { DonutChartCard } from './charts/DonutChartCard';
 import { GaugeChartCard } from './charts/GaugeChartCard';
 import { LineChartCard } from './charts/LineChartCard';
@@ -65,6 +66,7 @@ export function Dashboard() {
           <div className={styles.grid}>
             <BarChartCard />
             <DonutChartCard />
+            <ComboChartCard />
           </div>
         </section>
 

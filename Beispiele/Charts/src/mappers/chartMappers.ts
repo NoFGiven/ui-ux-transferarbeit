@@ -7,10 +7,12 @@ import {
   type IGaugeChartSegment,
   type IHorizontalBarChartWithAxisDataPoint,
   type ILineChartPoints,
+  type IVerticalBarChartDataPoint,
 } from '@fluentui/react-charting';
 
 import type {
   CategoryValue,
+  GradeDistributionPoint,
   ProgressGoal,
   ShareSlice,
   TimeSeriesSeries,
@@ -128,4 +130,33 @@ export function mapToGaugeChartProps(goal: ProgressGoal): MappedGaugeChartProps 
     sublabel: goal.sublabel,
     segments,
   };
+}
+
+/** Formatiert Noten mit zwei Nachkommastellen, z. B. 5.5 → "5.50" */
+function formatNoteLabel(note: number): string {
+  return note.toFixed(2);
+}
+
+/**
+ * Kombiniert Balken (Anzahl Studierende) und Linie (Gauß-Kurve)
+ * über VerticalBarChart + lineData.
+ */
+export function mapToGradeDistributionChartPoints(
+  points: GradeDistributionPoint[],
+): IVerticalBarChartDataPoint[] {
+  const barColor = getColorFromToken(DataVizPalette.color1);
+
+  return points.map((point) => ({
+    x: formatNoteLabel(point.note),
+    y: point.studentCount,
+    legend: 'Anzahl Studenten',
+    color: barColor,
+    xAxisCalloutData: `Note ${formatNoteLabel(point.note)}`,
+    yAxisCalloutData: `${point.studentCount}`,
+    lineData: {
+      y: point.gauss,
+      yAxisCalloutData: point.gauss.toFixed(4),
+      useSecondaryYScale: true,
+    },
+  }));
 }

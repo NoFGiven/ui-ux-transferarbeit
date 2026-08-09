@@ -1,5 +1,6 @@
 import type {
   CategoryValue,
+  GradeDistributionPoint,
   ProgressGoal,
   ShareSlice,
   TimeSeriesSeries,
@@ -65,3 +66,17 @@ export const thesisProgress: ProgressGoal = {
     { label: 'Präsentation', size: 15 },
   ],
 };
+
+/**
+ * Notenverteilung einer Prüfung inkl. angepasster Gauß-Kurve.
+ * Balken = empirische Häufigkeit, Linie = Normalverteilung.
+ */
+export const gradeDistribution: GradeDistributionPoint[] = [
+  { note: 4.5, studentCount: 0, gauss: 0.0094 },
+  { note: 4.75, studentCount: 1, gauss: 0.0997 },
+  { note: 5.0, studentCount: 0, gauss: 0.5641 },
+  { note: 5.25, studentCount: 2, gauss: 1.709 },
+  { note: 5.5, studentCount: 4, gauss: 2.772 },
+  { note: 5.75, studentCount: 2, gauss: 2.4073 },
+  { note: 6.0, studentCount: 0, gauss: 1.1194 },
+];

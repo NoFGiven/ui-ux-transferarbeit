@@ -1,6 +1,6 @@
 # Fluent UI Charts – Beispiel-Dashboard
 
-React-Dashboard für Studierende mit Line-, Bar-, Donut- und Gauge-Charts.  
+React-Dashboard für Studierende mit Line-, Bar-, Donut-, Gauge- und Combo-Charts.  
 Daten, Mapping und Darstellung sind bewusst getrennt – erweiterbar für Lehrzwecke.
 
 ## Tech Stack
@@ -127,4 +127,5 @@ import { ExamChartCard } from './charts/ExamChartCard';
 - **Bar Chart:** `HorizontalBarChartWithAxis` mit `y: string` zeigt echte Kategorienamen auf der Y-Achse. `showYAxisLables` aktiviert die automatische Berechnung des linken Randes; `xMinValue`/`tickValues` nicht setzen – die Balken-Skala startet intern bei 0.
 - **Donut Chart:** `mapToDonutChartProps` liefert `{ data, total }` – die Summe wird nicht hardcodiert.
 - **Gauge Chart:** `mapToGaugeChartProps` mappt alle relevanten Props aus `ProgressGoal`.
+- **Combo Chart:** `mapToGradeDistributionChartPoints` setzt Balken (`studentCount`) und `lineData` (`gauss`) – die Linie nutzt die sekundäre Y-Achse für die Glockenkurve.
 - **Einheiten:** optional über `unit` in `CategoryValue` und `ShareSlice` – im Mapper für Tooltips nutzen.

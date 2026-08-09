@@ -37,3 +37,13 @@ export interface ProgressSegment {
   label: string;
   size: number;
 }
+
+/** Notenverteilung mit empirischer Häufigkeit und Gauß-Kurve */
+export interface GradeDistributionPoint {
+  /** Note auf der Schweizer Skala, z. B. 5.5 */
+  note: number;
+  /** Anzahl Studierende mit dieser Note */
+  studentCount: number;
+  /** Wert der angepassten Normalverteilung (Glockenkurve) */
+  gauss: number;
+}
