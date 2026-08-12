@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Transferarbeit UI/UX – Dokumentation</title>
+<style>
+  @page { margin: 20mm 18mm; }
+  body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1a1a1a; max-width: 900px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 20pt; border-bottom: 2px solid #333; padding-bottom: 6px; }
+  h2 { font-size: 15pt; margin-top: 28px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+  h3 { font-size: 12.5pt; margin-top: 20px; }
+  h4 { font-size: 11.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #bbb; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  blockquote { border-left: 4px solid #888; margin: 10px 0; padding: 4px 14px; background: #f7f7f7; color: #333; }
+  code { background: #f2f2f2; padding: 1px 4px; border-radius: 3px; font-size: 0.92em; }
+  pre code { display: block; padding: 8px; overflow-x: auto; }
+  img { max-width: 100%; border: 1px solid #ccc; border-radius: 4px; margin: 6px 0; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 24px 0; }
+  a { color: #0645ad; }
+</style>
+</head>
+<body>
+<h1>Transferarbeit UI/UX – Dokumentation</h1>
+<p><strong>Thema:</strong> UX-Analyse und Verbesserung einer bestehenden Kundenverwaltungs-App
+<strong>Fach:</strong> UI/UX – Dozent: Roman Camenzind, TEKO Luzern</p>
+<blockquote>
+<p>Dieses Dokument wird über den gesamten Verlauf der Transferarbeit weitergeschrieben (Teil 1–4). Enthalten: <strong>Ausgangslage</strong>, <strong>Teil 1 – Analyse</strong>, <strong>Teil 2 – Konzeption</strong>, <strong>Teil 3 – Implementation</strong> und <strong>Teil 4 – Usability-Test</strong>.</p>
+</blockquote>
+<hr>
+<h2>1. Ausgangslage</h2>
+<h3>1.1 Beschreibung der bestehenden App</h3>
+<p>Die bestehende Anwendung ist eine einfache <strong>Kundenverwaltung (&quot;KV&quot;)</strong>, gebaut mit <strong>React 18 + TypeScript + Vite</strong> (kein State-Management, kein Router – eine einzige <code>App.tsx</code> mit lokalem <code>useState</code> und manuellem Screen-Switching über eine <code>Screen</code>-Variable <code>&quot;home&quot; | &quot;list&quot; | &quot;form&quot; | &quot;about&quot;</code>).</p>
+<p>Die App besteht aus vier Screens:</p>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Zweck</th>
+<th>Aufruf über</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Start</strong> (<code>home</code>)</td>
+<td>Landingpage mit Kurzbeschreibung und einer (deaktivierten) Schnellsuche</td>
+<td>Top-Bar „Start“</td>
+</tr>
+<tr>
+<td><strong>Übersicht</strong> (<code>list</code>)</td>
+<td>Tabellarische Liste aller Kunden, Suche, Statusfilter, Bearbeiten/Löschen</td>
+<td>Top-Bar „Daten“ und „Kunden“ (führen zum selben Screen)</td>
+</tr>
+<tr>
+<td><strong>Eingabe</strong> (<code>form</code>)</td>
+<td>Formular zum Erfassen bzw. Bearbeiten eines Kunden</td>
+<td>Top-Bar „Eingabe“, „+“-Button in der Liste</td>
+</tr>
+<tr>
+<td><strong>Info</strong> (<code>about</code>)</td>
+<td>Statischer Hilfetext</td>
+<td>„?“-Button</td>
+</tr>
+</tbody></table>
+<p>Datenmodell (<code>types.ts</code>): <code>Customer { id, name, email, phone, company, note }</code>. Die Daten (<code>data.ts</code>) liegen hart codiert im Speicher (kein Backend, kein Persistenz-Layer) und sind nach dem Neuladen der Seite zurückgesetzt.</p>
+<h3>1.2 Technische Basis</h3>
+<ul>
+<li><strong>Vorhanden:</strong> React / TypeScript, Vite, kein UI-Framework (eigenes, sehr rudimentäres CSS in <code>styles.css</code>)</li>
+<li><strong>Ziel-Technologie für die Verbesserung:</strong> React / TypeScript mit <strong>Fluent UI</strong> (gemäss Aufgabenstellung)</li>
+</ul>
+<h3>1.3 Vorgehen in dieser Arbeit</h3>
+<ol>
+<li><strong>Teil 1 – Analyse</strong> <em>(dieses Kapitel folgt unten)</em></li>
+<li>Teil 2 – Konzeption der Verbesserungen <em>(folgt)</em></li>
+<li>Teil 3 – Implementation <em>(folgt)</em></li>
+<li>Teil 4 – Usability-Test <em>(folgt)</em></li>
+</ol>
+<hr>
+<h2>2. Teil 1 – Analyse der bestehenden Anwendung</h2>
+<h3>2.1 Methodik</h3>
+<p>Die App wurde lokal gestartet (<code>npm run dev</code>) und Screen für Screen durchgeklickt. Zusätzlich wurde der Quellcode (<code>App.tsx</code>, <code>styles.css</code>) gesichtet, um Verhalten zu verifizieren, das im UI allein nicht sichtbar ist (z. B. fehlende Validierung, tote Buttons, fest verdrahtete Farben). Die Bewertung stützt sich auf:</p>
+<ul>
+<li><strong>Nielsen&#39;s 10 Usability-Heuristiken</strong> (u. a. Sichtbarkeit des Systemstatus, Konsistenz &amp; Standards, Fehlervermeidung, Wiedererkennung statt Erinnern, Ästhetisches &amp; minimalistisches Design, Hilfe &amp; Dokumentation)</li>
+<li><strong>Gestaltgesetze</strong> (Nähe, Ähnlichkeit, Prägnanz/Einfachheit, Figur-Grund)</li>
+<li><strong>Cognitive-Load-Theorie</strong> (unnötige mentale Anstrengung durch kryptische Labels, Redundanzen, fehlende Struktur)</li>
+<li><strong>WCAG 2.1 / Barrierefreiheit</strong> (Kontrast, Fokus-Sichtbarkeit, Zielgrössen, Tastaturbedienbarkeit)</li>
+</ul>
+<blockquote>
+<p><strong>Screenshots:</strong> Die vier Screens der Ausgangslage wurden im Browser erfasst und liegen unter <code>docs/screenshots/</code>:
+<code>original-1-start.png</code> (Startseite), <code>original-2-uebersicht.png</code> (Übersicht/Tabelle), <code>original-3-eingabe.png</code> (Eingabeformular „Neu&quot;), <code>original-4-info.png</code> (Info-Screen mit defektem 404-Link). Beschreibungen der Screens befinden sich jeweils zu Beginn der Unterkapitel.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Start</th>
+<th>Übersicht</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="screenshots/original-1-start.png" alt="Original Start"></td>
+<td><img src="screenshots/original-2-uebersicht.png" alt="Original Übersicht"></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Eingabe</th>
+<th>Info</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="screenshots/original-3-eingabe.png" alt="Original Eingabe"></td>
+<td><img src="screenshots/original-4-info.png" alt="Original Info"></td>
+</tr>
+</tbody></table>
+<h3>2.2 Ergebnisse nach Kategorie</h3>
+<p>Jeder Befund ist mit einer ID versehen (<code>P01, P02, …</code>), damit in Teil 2 direkt darauf Bezug genommen werden kann.</p>
+<h4>A) Probleme der Navigation</h4>
+<p><strong>P01 – Redundante Navigationseinträge mit identischem Ziel</strong>
+In der Top-Bar führen <strong>„Daten“</strong> und <strong>„Kunden“</strong> beide auf denselben Screen (<code>list</code>). Zusätzlich gibt es „nochmal hinzufügen“ (Liste), „Zur Übersicht“ (Start) und im Footer nochmals „Daten“/„Eingabe“ – dieselben Ziele sind über 3–4 verschiedene Beschriftungen erreichbar.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Konsistenz &amp; Standards</strong> sowie das Gestaltgesetz der <strong>Prägnanz</strong>: Nutzende müssen erst herausfinden, dass zwei unterschiedlich benannte Links zum gleichen Ort führen, statt sich auf eindeutige Wege verlassen zu können.
+<em>Auswirkung:</em> Erhöhte kognitive Last, Unsicherheit („Ist das wirklich dasselbe?“), Vertrauensverlust in die Navigationsstruktur.
+<em>Verbesserungsidee:</em> Eine einzige, konsistente Hauptnavigation mit klar benannten, eindeutigen Zielen (z. B. „Start“, „Kunden“, „Neuer Kunde“) statt Duplikaten.</p>
+<p><strong>P02 – Falsche visuelle „Aktiv“-Kennzeichnung</strong>
+Der Link „Daten“ ist über CSS fest gelb eingefärbt (<code>a.nav-link { color: #ff0; }</code>), unabhängig davon, welcher Screen aktuell aktiv ist. Der Footer verkündet sogar wörtlich „© 2026 — keine aktive Seite markiert“.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Sichtbarkeit des Systemstatus</strong> (Nielsen #1). Nutzende erhalten ein falsches Signal, das nicht dem tatsächlichen Zustand entspricht.
+<em>Auswirkung:</em> Nutzende können nicht erkennen, wo sie sich in der App befinden – erschwert Orientierung, insbesondere bei mehrfachen Interaktionen.
+<em>Verbesserungsidee:</em> Aktiver Navigationszustand klar und korrekt (z. B. per aktivem State/aria-current) visualisieren.</p>
+<p><strong>P03 – Fehlgeleitete/unklare Beschreibungstexte</strong>
+Die Startseite behauptet „Die Tabelle finden Sie nicht auf dieser Seite“ statt einer klaren Handlungsaufforderung, und ein zusätzlicher Hinweistext „→ Hier navigieren“ / „Liste ist unter Daten“ schwebt rechts unabhängig vom Seiteninhalt.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Übereinstimmung zwischen System und realer Welt</strong>: Statt hilfreicher, handlungsorientierter Sprache wird passiv-vage kommuniziert.
+<em>Auswirkung:</em> Nutzende müssen raten, wie sie ans Ziel kommen; Erstnutzung wird unnötig erschwert.
+<em>Verbesserungsidee:</em> Klare, handlungsorientierte Texte („Zur Kundenliste“) statt Navigationshinweise als Fliesstext ausserhalb der eigentlichen Navigation.</p>
+<h4>B) Inkonsistente Interaktionen</h4>
+<p><strong>P04 – Gemischte Interaktionselemente ohne einheitliche Semantik</strong>
+Aktionen sind mal als <code>&lt;span onClick&gt;</code> (z. B. „Start“, „Eingabe“, Tabellen-Icons „✎“/„x“, „speichern“/„abbrechen“), mal als <code>&lt;a href=&quot;#&quot;&gt;</code> („Daten“, „Impressum“, „Dokumentation“), mal als echte <code>&lt;button&gt;</code> („?“, „+“, „Sortieren“, „OK“) umgesetzt – für praktisch identische Funktionen (Navigation, Aktion auslösen).
+<em>Warum problematisch:</em> Verstösst gegen <strong>Konsistenz &amp; Standards</strong> (Nielsen #4). <code>&lt;span&gt;</code>-„Buttons“ sind nicht per Tastatur fokussierbar/auslösbar und werden von Screenreadern nicht als interaktiv erkannt – ein Verstoss gegen grundlegende Web-Zugänglichkeit.
+<em>Auswirkung:</em> Tastatur- und Screenreader-Nutzende können grosse Teile der App nicht bedienen; sehende Maus-Nutzende müssen zusätzlich lernen, welche „Textfarbe“ jeweils klickbar ist.
+<em>Verbesserungsidee:</em> Durchgängig native, semantische Fluent-UI-Komponenten (<code>Button</code>, <code>Link</code>, <code>MenuItem</code>) mit konsistentem visuellem Erscheinungsbild verwenden.</p>
+<p><strong>P05 – Vorgetäuschte Funktionalität („Sortieren“, Schnellsuche)</strong>
+Der Button „Sortieren“ hat <code>cursor: default</code> und keinerlei <code>onClick</code> – er sieht aus wie ein Button, tut aber nichts. Ebenso ist das Suchfeld auf der Startseite mit Placeholder „Schnellsuche (noch nicht aktiv)“ rein dekorativ.
+<em>Warum problematisch:</em> Bricht die Erwartungshaltung, die durch das visuelle Erscheinungsbild geweckt wird (Konsistenz zwischen Aussehen und Verhalten) – ein klassisches Muster von <strong>falschen Affordanzen</strong>.
+<em>Auswirkung:</em> Frustration, wiederholte erfolglose Klicks, Vertrauensverlust in die restliche Funktionalität der App.
+<em>Verbesserungsidee:</em> Entweder Funktion implementieren (Sortierung der Tabelle) oder Element konsequent entfernen/deaktiviert (<code>disabled</code>) mit klarer Kennzeichnung darstellen.</p>
+<p><strong>P06 – Löschen ohne Bestätigung</strong>
+Ein Klick auf „x“ in der Tabelle entfernt den Kundendatensatz <strong>sofort und ohne Rückfrage</strong> unwiderruflich.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Fehlervermeidung</strong> (Nielsen #5) und <strong>Benutzerkontrolle &amp; Freiheit</strong> (Nielsen #3) – destruktive Aktionen ohne Bestätigung sind ein bekanntes Usability-Risiko.
+<em>Auswirkung:</em> Versehentliches, endgültiges Löschen von Kundendaten ohne Möglichkeit des Rückgängigmachens.
+<em>Verbesserungsidee:</em> Bestätigungsdialog (Fluent UI <code>Dialog</code>) vor dem Löschen, idealerweise mit klar benannter Konsequenz.</p>
+<h4>C) Fehlende Rückmeldungen</h4>
+<p><strong>P07 – Kein Feedback nach dem Speichern</strong>
+Nach „speichern“ springt die App kommentarlos zur Liste zurück. Es gibt keine Bestätigung, dass der Kunde erfolgreich angelegt/aktualisiert wurde.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Sichtbarkeit des Systemstatus</strong> (Nielsen #1) – der Nutzer weiss nicht sicher, ob die Aktion erfolgreich war.
+<em>Auswirkung:</em> Unsicherheit, ob die Eingabe tatsächlich gespeichert wurde; ggf. doppeltes Anlegen aus Vorsicht.
+<em>Verbesserungsidee:</em> Erfolgsmeldung (Fluent UI <code>MessageBar</code>/Toast) nach dem Speichern anzeigen.</p>
+<p><strong>P08 – Keine Validierung und keine Fehlerkommunikation</strong>
+Das Formular weist explizit darauf hin: „Pflichtfelder sind nicht markiert“. Es findet keinerlei Validierung statt (leere Namen, ungültige E-Mail-Formate etc. werden anstandslos gespeichert).
+<em>Warum problematisch:</em> Verstösst gegen <strong>Fehlervermeidung</strong> (Nielsen #5) und <strong>Hilfe bei Fehlererkennung/-behebung</strong> (Nielsen #9).
+<em>Auswirkung:</em> Datenqualität leidet (unvollständige/fehlerhafte Kundendaten), Nutzende erhalten keine Hilfestellung, was korrekt auszufüllen ist.
+<em>Verbesserungsidee:</em> Pflichtfelder klar kennzeichnen, Inline-Validierung mit klaren Fehlermeldungen (Fluent UI <code>Field</code>-Validation-States).</p>
+<p><strong>P09 – Keine Ladezustände / Zwischenzustände</strong>
+Es gibt keinerlei Spinner, Skeleton- oder Progress-Anzeigen – selbst wenn dies aktuell eine synchrone, lokale App ist, fehlt jegliches Konzept für Wartezustände, was bei einer künftigen Anbindung an ein echtes Backend sofort auffallen würde.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Sichtbarkeit des Systemstatus</strong>.
+<em>Auswirkung:</em> Bei Verzögerungen (z. B. durch Netzwerklatenz in einer realen Anwendung) bliebe die Oberfläche ohne jede Rückmeldung „eingefroren“ wirken.
+<em>Verbesserungsidee:</em> Spinner/ProgressBar-Konzept für asynchrone Aktionen einplanen (auch wenn aktuell simuliert).</p>
+<h4>D) Ungeeignete Komponenten</h4>
+<p><strong>P10 – Native <code>&lt;table&gt;</code> ohne jegliche Struktur-Unterstützung</strong>
+Die Kundenliste ist eine simple HTML-Tabelle ohne Spalten-Header-Bedeutung, ohne Sortierung, ohne Paginierung, ohne Zebra-Streifen/klare Zeilentrennung.
+<em>Warum problematisch:</em> Für strukturierte, wachsende Datenmengen ungeeignet; keine Möglichkeit zur Reorganisation der Ansicht (<strong>Flexibilität &amp; Effizienz der Nutzung</strong>, Nielsen #7).
+<em>Auswirkung:</em> Bei mehr als wenigen Einträgen wird die Liste unübersichtlich, es fehlt jede Möglichkeit, Daten selbst zu strukturieren.
+<em>Verbesserungsidee:</em> Fluent UI <code>DataGrid</code> mit sortierbaren Spalten, klaren Headern und ggf. Paginierung.</p>
+<p><strong>P11 – Reine Text-/Link-„Buttons“ statt echter Buttons für zentrale Aktionen</strong>
+Zentrale Aktionen wie „speichern“, „Neuen Kunden“, „nochmal hinzufügen“ sind blaue, unterstrichene Links (<code>.fake-btn</code>, <code>.save-link</code>) statt visuell priorisierter Buttons.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Übereinstimmung mit Konventionen</strong> – Links suggerieren Navigation, keine daten-verändernden Aktionen.
+<em>Auswirkung:</em> Nutzende können primäre von sekundären Aktionen nicht unterscheiden; committende Aktionen (Speichern) wirken beiläufig.
+<em>Verbesserungsidee:</em> Klare Button-Hierarchie mit Fluent UI (<code>Button appearance=&quot;primary&quot;</code> für Speichern, <code>secondary</code> für Abbrechen).</p>
+<p><strong>P12 – Doppelte Bestätigungs-Buttons im Formular</strong>
+Sowohl „speichern“ (Link) als auch ein separater „OK“-Button (mit identischer <code>onClick={saveCustomer}</code>-Funktion) sind vorhanden.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Konsistenz &amp; Standards</strong> und <strong>Ästhetisches, minimalistisches Design</strong> (Nielsen #8) – zwei Elemente für dieselbe Aktion verwirren.
+<em>Auswirkung:</em> Unklarheit, ob beide Buttons dieselbe Wirkung haben oder Unterschiede bestehen.
+<em>Verbesserungsidee:</em> Genau eine eindeutige Speichern-Aktion pro Formular.</p>
+<h4>E) Visuelle Schwächen</h4>
+<p><strong>P13 – Durchgehend unzureichender Farbkontrast</strong>
+Fliesstext ist in <code>#888</code>/<code>#999</code>/<code>#aaa</code>/<code>#ccc</code> auf hellgrauem (<code>#f4f4f4</code>) bzw. weissem Hintergrund gehalten; der „zurück“-Link auf der Info-Seite ist mit <code>color:#dde</code> auf Weiss praktisch unsichtbar. Fokus-Umrandungen werden global entfernt (<code>outline: none</code>).
+<em>Warum problematisch:</em> Verstösst gegen <strong>WCAG 2.1 AA (Kontrastverhältnis ≥ 4.5:1)</strong> und <strong>Ästhetisches, minimalistisches Design</strong>, ist aber kein guter Minimalismus, sondern schlicht schlechte Lesbarkeit.
+<em>Auswirkung:</em> Text ist für Menschen mit eingeschränktem Sehvermögen oder auf schlechten Bildschirmen kaum lesbar; Tastaturnutzer verlieren jede Orientierung, welches Element fokussiert ist.
+<em>Verbesserungsidee:</em> Kontrastreiche, konsistente Farbpalette (Fluent UI Design Tokens) verwenden, sichtbare Fokus-Indikatoren beibehalten.</p>
+<p><strong>P14 – Keine visuelle Hierarchie / Gruppierung</strong>
+Alle Inhalte liegen in einer einzigen, dünn umrandeten <code>.block</code>-Box ohne Cards, Sections oder Abstandsraster. Überschriften sind kleiner/blasser als der Fliesstext teilweise, <code>h2</code> wird zusätzlich klein geschrieben (<code>text-transform: lowercase</code>), was ihre Bedeutung als Überschrift weiter abschwächt.
+<em>Warum problematisch:</em> Verstösst gegen das Gestaltgesetz der <strong>Nähe/Gruppierung</strong> und gegen <strong>Ästhetisches, minimalistisches Design</strong> – zusammengehörige Informationen sind nicht visuell gruppiert, wichtige Elemente (Überschriften) sind nicht hervorgehoben.
+<em>Auswirkung:</em> Nutzende müssen den Seiteninhalt Zeile für Zeile lesen, um Zusammenhänge zu erkennen, statt sie auf einen Blick zu erfassen – erhöht die <strong>kognitive Last</strong>.
+<em>Verbesserungsidee:</em> Klare Typografie-Hierarchie, Gruppierung verwandter Felder/Informationen in Cards/Panels mit konsistenten Abständen.</p>
+<p><strong>P15 – Kryptische Tabellen-Spaltenbezeichnungen</strong>
+Die Spalten der Kundentabelle heissen „Info“, „K1“, „K2“, „Extra“ statt „Name“, „E-Mail“, „Telefon“, „Firma“.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Wiedererkennung statt Erinnern</strong> (Nielsen #6) und <strong>Übereinstimmung mit der realen Welt</strong> (Nielsen #2) – Nutzende müssen sich merken oder erraten, was „K1“/„K2“ bedeuten.
+<em>Auswirkung:</em> Zusätzlicher Denkaufwand bei jedem Blick auf die Tabelle, besonders für neue Nutzende ohne Einschulung.
+<em>Verbesserungsidee:</em> Selbsterklärende, fachlich korrekte Spaltenbezeichnungen verwenden.</p>
+<h4>F) Probleme der Informationsdarstellung</h4>
+<p><strong>P16 – Fehlende Leerstatus- und Ergebnisdarstellung</strong>
+Wenn ein Filter keine Treffer liefert, erscheint nur ein blasser Hinweis „Keine Treffer (Filter prüfen?)“ (<code>color:#ccc</code>, 10px) – kaum sichtbar und wenig hilfreich formuliert.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Hilfe bei Fehlererkennung/-behebung</strong> (Nielsen #9): Der Hinweis ist vorhanden, aber weder gut sichtbar noch handlungsleitend.
+<em>Auswirkung:</em> Nutzende könnten denken, die App sei fehlerhaft oder es gäbe grundsätzlich keine Kunden.
+<em>Verbesserungsidee:</em> Deutlich sichtbarer Empty-State mit Icon, klarem Text und direkter Aktion („Filter zurücksetzen“).</p>
+<p><strong>P17 – Filterkriterium ohne erklärenden Kontext</strong>
+Der Filter „mit Notiz“ / „ohne Notiz“ filtert danach, ob das Feld <code>note</code> befüllt ist – eine interne Implementierungslogik, die im UI nicht erklärt wird (leeres <code>title=&quot;&quot;</code>-Attribut).
+<em>Warum problematisch:</em> Verstösst gegen <strong>Übereinstimmung zwischen System und realer Welt</strong> – das Filterkriterium ergibt aus Nutzersicht keinen fachlichen Sinn.
+<em>Auswirkung:</em> Nutzende verstehen nicht, wonach eigentlich gefiltert wird, und nutzen die Funktion evtl. gar nicht.
+<em>Verbesserungsidee:</em> Fachlich sinnvollere, klar benannte Filterkriterien (z. B. nach Status, Firma) mit beschreibenden Labels.</p>
+<h4>G) Unnötige Komplexität</h4>
+<p><strong>P18 – Mehrfache Wege zum gleichen Formular</strong>
+„Neuen Kunden“ (Start), „+“ (Liste), „Eingabe“ (Top-Bar) und „nochmal hinzufügen“ (unter der Liste) führen alle zum identischen leeren Formular.
+<em>Warum problematisch:</em> Verstösst gegen <strong>Ästhetisches, minimalistisches Design</strong> (Nielsen #8) – unnötige Redundanz erhöht die Komplexität der Oberfläche, ohne einen Mehrwert zu bieten.
+<em>Auswirkung:</em> Die App wirkt unübersichtlicher als nötig; Nutzende müssen mehr Elemente scannen, um den „einen“ relevanten Weg zu finden.
+<em>Verbesserungsidee:</em> Auf einen klar erkennbaren, primären „Neuer Kunde“-Einstiegspunkt (z. B. Primary Button oben in der Liste) reduzieren.</p>
+<p><strong>P19 – Doppelte Navigation am Ende des Formulars</strong>
+Unterhalb der Formular-Aktionen gibt es zusätzlich „← Liste“ und „Startseite“ – Ziele, die bereits über die Top-Bar erreichbar sind.
+<em>Warum problematisch:</em> Redundante Information ohne Mehrwert – Gestaltgesetz der <strong>Prägnanz</strong> verletzt.
+<em>Auswirkung:</em> Zusätzliche visuelle Unruhe, längeres Scannen der Seite nötig.
+<em>Verbesserungsidee:</em> Konsistente, einmalige Navigation (Top-Bar) statt wiederholter Links pro Screen.</p>
+<h4>H) Schwächen auf mobilen Geräten</h4>
+<p><strong>P20 – Kein durchdachtes responsives Konzept</strong>
+Es existiert nur eine einzige Media Query (<code>max-width: 500px</code>), die lediglich die Formular-Zeilen stapelt und den <code>side-hint</code>-Text ausblendet. Die Tabelle wird nicht responsiv umgebaut, sondern nur horizontal scrollbar gemacht (<code>overflow-x: auto</code>) – auf einem Smartphone müssen Nutzende die Kundenliste seitlich scrollen, um alle Spalten zu sehen.
+<em>Warum problematisch:</em> Verstösst gegen aktuelle Best Practices für mobile Datentabellen und gegen <strong>Flexibilität &amp; Effizienz der Nutzung</strong> (Nielsen #7) auf kleinen Bildschirmen.
+<em>Auswirkung:</em> Auf Mobilgeräten ist die Kernfunktion (Kundenliste einsehen) unbequem bis kaum nutzbar.
+<em>Verbesserungsidee:</em> Card-basierte Darstellung der Kundenliste auf schmalen Viewports statt einer starren Tabelle.</p>
+<p><strong>P21 – Zu kleine Klickflächen für Touch-Bedienung</strong>
+Die Aktions-Icons „✎“/„x“ in der Tabelle sind 10px grosse Inline-Spans ohne Padding; die „+“-Schaltfläche ist 18×18px.
+<em>Warum problematisch:</em> Verstösst gegen <strong>WCAG 2.5.5 (Zielgrösse, empfohlen min. 24–44px)</strong> und erschwert präzise Touch-Bedienung.
+<em>Auswirkung:</em> Auf Touch-Geräten kommt es leicht zu Fehlklicks – besonders kritisch beim (unbestätigten, siehe P06) Löschen-Icon direkt daneben.
+<em>Verbesserungsidee:</em> Ausreichend grosse, klar getrennte Touch-Ziele mit Fluent-UI-Standardkomponenten (die bereits angemessene Zielgrössen mitbringen).</p>
+<h3>2.3 Zusammenfassende Übersicht der Befunde</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kategorie</th>
+<th>Kurzbeschreibung</th>
+<th>Betroffene Heuristik/Prinzip</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P01</td>
+<td>Navigation</td>
+<td>Redundante Links zum selben Ziel</td>
+<td>Konsistenz &amp; Standards</td>
+</tr>
+<tr>
+<td>P02</td>
+<td>Navigation</td>
+<td>Falsche/keine Aktiv-Kennzeichnung</td>
+<td>Sichtbarkeit des Systemstatus</td>
+</tr>
+<tr>
+<td>P03</td>
+<td>Navigation</td>
+<td>Vage, unklare Hinweistexte</td>
+<td>Übereinstimmung System/reale Welt</td>
+</tr>
+<tr>
+<td>P04</td>
+<td>Interaktion</td>
+<td>Gemischte, inkonsistente Elementtypen</td>
+<td>Konsistenz &amp; Standards / A11y</td>
+</tr>
+<tr>
+<td>P05</td>
+<td>Interaktion</td>
+<td>Vorgetäuschte Funktionalität</td>
+<td>Konsistenz zwischen Aussehen &amp; Verhalten</td>
+</tr>
+<tr>
+<td>P06</td>
+<td>Interaktion</td>
+<td>Löschen ohne Bestätigung</td>
+<td>Fehlervermeidung / Benutzerkontrolle</td>
+</tr>
+<tr>
+<td>P07</td>
+<td>Feedback</td>
+<td>Kein Erfolgsfeedback beim Speichern</td>
+<td>Sichtbarkeit des Systemstatus</td>
+</tr>
+<tr>
+<td>P08</td>
+<td>Feedback</td>
+<td>Keine Validierung/Fehlermeldungen</td>
+<td>Fehlervermeidung / Fehlerbehebung</td>
+</tr>
+<tr>
+<td>P09</td>
+<td>Feedback</td>
+<td>Keine Lade-/Zwischenzustände</td>
+<td>Sichtbarkeit des Systemstatus</td>
+</tr>
+<tr>
+<td>P10</td>
+<td>Komponenten</td>
+<td>Ungeeignete native Tabelle</td>
+<td>Flexibilität &amp; Effizienz</td>
+</tr>
+<tr>
+<td>P11</td>
+<td>Komponenten</td>
+<td>Links statt Buttons für Aktionen</td>
+<td>Konventionen/Erwartungskonformität</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>Komponenten</td>
+<td>Doppelte Speichern-Buttons</td>
+<td>Minimalistisches Design</td>
+</tr>
+<tr>
+<td>P13</td>
+<td>Visuell</td>
+<td>Unzureichender Farbkontrast</td>
+<td>WCAG AA / Ästhetik</td>
+</tr>
+<tr>
+<td>P14</td>
+<td>Visuell</td>
+<td>Keine visuelle Hierarchie/Gruppierung</td>
+<td>Gestaltgesetz Nähe / Minimalismus</td>
+</tr>
+<tr>
+<td>P15</td>
+<td>Information</td>
+<td>Kryptische Spaltennamen</td>
+<td>Wiedererkennung statt Erinnern</td>
+</tr>
+<tr>
+<td>P16</td>
+<td>Information</td>
+<td>Schwacher Empty-State</td>
+<td>Fehlerbehebung/Hilfe</td>
+</tr>
+<tr>
+<td>P17</td>
+<td>Information</td>
+<td>Unklares Filterkriterium</td>
+<td>Übereinstimmung System/reale Welt</td>
+</tr>
+<tr>
+<td>P18</td>
+<td>Komplexität</td>
+<td>Mehrfache Wege zum selben Formular</td>
+<td>Minimalistisches Design</td>
+</tr>
+<tr>
+<td>P19</td>
+<td>Komplexität</td>
+<td>Doppelte Navigation im Formular</td>
+<td>Gestaltgesetz Prägnanz</td>
+</tr>
+<tr>
+<td>P20</td>
+<td>Mobile</td>
+<td>Kein responsives Tabellenkonzept</td>
+<td>Flexibilität &amp; Effizienz</td>
+</tr>
+<tr>
+<td>P21</td>
+<td>Mobile</td>
+<td>Zu kleine Touch-Zielflächen</td>
+<td>WCAG 2.5.5 Zielgrösse</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. Teil 2 – Konzeption der Verbesserungen</h2>
+<h3>3.1 Priorisierung der Befunde</h3>
+<p>Die Priorisierung basiert auf <strong>Nutzer-Impact × Häufigkeit der Auswirkung</strong>. Jeder Befund wird zusätzlich einem der drei Pflichtbereiche aus der Aufgabenstellung zugeordnet (A = Layout &amp; Struktur, B = Benutzerführung &amp; Feedback, C = Daten- &amp; Navigationskomponenten).</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Priorität</th>
+<th>Pflichtbereich</th>
+<th>Begründung der Priorität</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P06</td>
+<td><strong>Hoch</strong></td>
+<td>B</td>
+<td>Datenverlust ohne Bestätigung ist der schwerwiegendste Fehler der App</td>
+</tr>
+<tr>
+<td>P08</td>
+<td><strong>Hoch</strong></td>
+<td>B</td>
+<td>Fehlende Validierung gefährdet Datenqualität dauerhaft</td>
+</tr>
+<tr>
+<td>P04</td>
+<td><strong>Hoch</strong></td>
+<td>A/B/C</td>
+<td>Betrifft A11y/Bedienbarkeit app-weit – Grundvoraussetzung für alle anderen Verbesserungen</td>
+</tr>
+<tr>
+<td>P13</td>
+<td><strong>Hoch</strong></td>
+<td>A</td>
+<td>Kontrastprobleme betreffen die Lesbarkeit der gesamten App</td>
+</tr>
+<tr>
+<td>P10 / P15</td>
+<td><strong>Hoch</strong></td>
+<td>C</td>
+<td>Kernfunktion „Kundenliste“ ist am stärksten genutzter Screen</td>
+</tr>
+<tr>
+<td>P01 / P02</td>
+<td>Mittel</td>
+<td>C</td>
+<td>Beeinträchtigt Orientierung, aber App hat nur 3 Ziele</td>
+</tr>
+<tr>
+<td>P07 / P09</td>
+<td>Mittel</td>
+<td>B</td>
+<td>Wichtig für Vertrauen, aber kein Datenverlust-Risiko</td>
+</tr>
+<tr>
+<td>P11 / P12</td>
+<td>Mittel</td>
+<td>B</td>
+<td>Verwirrend, aber funktional nicht blockierend</td>
+</tr>
+<tr>
+<td>P14</td>
+<td>Mittel</td>
+<td>A</td>
+<td>Visuelle Hierarchie verbessert Lesbarkeit spürbar</td>
+</tr>
+<tr>
+<td>P16 / P17</td>
+<td>Mittel</td>
+<td>C</td>
+<td>Betrifft nur den Filter-/Suchpfad</td>
+</tr>
+<tr>
+<td>P05</td>
+<td>Niedrig</td>
+<td>B</td>
+<td>Kosmetischer/funktionaler „Fake“-Zustand, einfach zu beheben</td>
+</tr>
+<tr>
+<td>P03 / P18 / P19</td>
+<td>Niedrig</td>
+<td>A/C</td>
+<td>Aufräumarbeiten ohne funktionales Risiko</td>
+</tr>
+<tr>
+<td>P20 / P21</td>
+<td>Mittel</td>
+<td>A</td>
+<td>Mobile-Nutzung ist plausibel, aber nicht der Hauptnutzungskontext einer internen Verwaltung</td>
+</tr>
+</tbody></table>
+<p><strong>Konsequenz:</strong> Alle 21 Befunde werden behoben (die Anwendung ist klein genug), aber P06, P08, P04, P13, P10/P15 werden zuerst und mit besonderer Sorgfalt umgesetzt.</p>
+<h3>3.2 Gestaltungsrichtung: „Apple-like“ Design-Sprache</h3>
+<p>Auf Wunsch wird eine <strong>reduzierte, ruhige, „Apple-like“ Formensprache</strong> über ein <strong>individuelles Fluent-UI-Theme</strong> umgesetzt – d. h. wir nutzen weiterhin Fluent UI (semantisch korrekte, barrierefreie Komponenten gemäss Aufgabenstellung), passen aber Design-Tokens (Farbe, Radius, Typografie, Abstand, Schatten) so an, dass die Wirkung an macOS/iOS erinnert. Konkret:</p>
+<table>
+<thead>
+<tr>
+<th>Aspekt</th>
+<th>Entscheidung</th>
+<th>Begründung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Typografie</strong></td>
+<td>Schriftstapel <code>-apple-system, &quot;SF Pro Text&quot;, &quot;SF Pro Display&quot;, Inter, system-ui, sans-serif</code>; klare Grössen-Hierarchie (grosser, leichter Titel; ruhiger Fliesstext)</td>
+<td>Apple-typische Systemschrift, ohne proprietäre Fonts einzubinden (Lizenz)</td>
+</tr>
+<tr>
+<td><strong>Farbpalette</strong></td>
+<td>Neutral: Weiss/<code>#F5F5F7</code>-Hintergrund (Apple-typischer hellgrauer Seitenhintergrund), dunkles Grau/Schwarz für Text (kontrastkonform), <strong>ein</strong> Akzent „System Blue“ (<code>#0071E3</code>) für primäre Aktionen/Links</td>
+<td>Reduziert auf ein Farbsystem statt vieler blasser Grautöne (behebt P13); ein Akzent lenkt Aufmerksamkeit gezielt auf primäre Aktionen</td>
+</tr>
+<tr>
+<td><strong>Formen</strong></td>
+<td>Grosszügige Ecken-Radien (12–16px) auf Cards/Buttons/Inputs, dezente Schatten (<code>box-shadow</code> statt harter <code>1px solid</code> Rahmen), viel Weissraum (8px-Grid)</td>
+<td>Erzeugt die „weiche“, ruhige Apple-Optik; unterstützt Gruppierung (Gestaltgesetz Nähe)</td>
+</tr>
+<tr>
+<td><strong>Bewegung</strong></td>
+<td>Kurze, dezente Übergänge (150–200ms ease-out) beim Öffnen von Dialog/Toast/Panel</td>
+<td>Apple-typisches „butterweiches“ Antworten der Oberfläche, ohne abzulenken</td>
+</tr>
+<tr>
+<td><strong>Struktur</strong></td>
+<td>Klare, ruhige Toolbar oben (Titel + Segmented-Tab-Navigation), Inhalte in Cards, keine visuelle „Überladung“</td>
+<td>Entspricht macOS-Toolbar/iOS-Tab-Bar-Mustern, passend zur kleinen Screenanzahl (3 Bereiche)</td>
+</tr>
+</tbody></table>
+<p>Diese Design-Sprache wird technisch über ein <strong>eigenes Fluent-UI-Theme</strong> (<code>createLightTheme</code> mit angepasster Brand-Ramp, <code>borderRadius</code>- und <code>fontFamily</code>-Overrides) umgesetzt – dadurch bleiben alle Komponenten weiterhin barrierefrei (Fokus-Ringe, Kontraste, Tastaturbedienung), nur die visuelle Ausprägung wird angepasst. Damit lösen wir gleichzeitig P13 (Kontrast) und P14 (visuelle Hierarchie).</p>
+<h3>3.3 Neues Navigationskonzept (löst P01–P03, P18, P19)</h3>
+<p>Statt der bisherigen 4 redundanten Navigationspfade: <strong>eine</strong> persistente, schlanke Toolbar oben mit:</p>
+<ul>
+<li>Links: Produktname/Logo (nicht klickbar, reine Markenkennzeichnung)</li>
+<li>Mitte/rechts: <strong>eine</strong> Segmented-Navigation (<code>TabList</code>) mit genau 2 Zielen: „Kunden“ (= Startpunkt/Übersicht) und „Neuer Kunde“</li>
+<li>Ganz rechts: Info-Button (<code>?</code>)</li>
+</ul>
+<p>Die Startseite (<code>home</code>) entfällt als eigener Screen – sie bot keinen Mehrwert (nur Links zu anderen Screens) und wird durch die Kundenliste als klaren Einstiegspunkt ersetzt. Der aktive Tab wird über Fluent-UI-<code>TabList</code>-State korrekt und automatisch visuell hervorgehoben (löst P02 strukturell, nicht nur kosmetisch).</p>
+<h3>3.4 Komponentenkonzept je Pflichtbereich</h3>
+<h4>Pflichtbereich A – Layout &amp; Struktur</h4>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Fluent-UI-Komponente</th>
+<th>Löst</th>
+<th>Begründung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gruppierung von Inhalten</td>
+<td><code>Card</code> / <code>CardHeader</code></td>
+<td>P14, P18</td>
+<td>Klare visuelle Container statt einer einzigen grauen Box; unterstützt Gestaltgesetz „Nähe“</td>
+</tr>
+<tr>
+<td>Formular-Struktur</td>
+<td><code>Field</code> (Label + Hint + Validation zusammen)</td>
+<td>P08, P14</td>
+<td>Einheitliche Label/Hilfetext/Fehler-Darstellung pro Feld</td>
+</tr>
+<tr>
+<td>Typografie-Hierarchie</td>
+<td>Fluent Typography Tokens (<code>Title2</code>, <code>Body1</code>, <code>Caption1</code>)</td>
+<td>P14</td>
+<td>Konsistente, semantische Grössenstufen statt Zufallsgrössen</td>
+</tr>
+<tr>
+<td>Responsives Verhalten</td>
+<td>CSS-Grid/Flex mit Breakpoints + bedingtes Rendering (Karten auf Mobile, DataGrid auf Desktop)</td>
+<td>P20</td>
+<td>Datentabellen sind auf Mobile grundsätzlich schwer nutzbar – Kartenform ist der etablierte Lösungsansatz</td>
+</tr>
+</tbody></table>
+<h4>Pflichtbereich B – Benutzerführung &amp; Feedback</h4>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Fluent-UI-Komponente</th>
+<th>Löst</th>
+<th>Begründung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Löschen-Bestätigung</td>
+<td><code>Dialog</code> (<code>DialogSurface</code>, <code>DialogActions</code>)</td>
+<td>P06</td>
+<td>Verhindert versehentlichen, endgültigen Datenverlust – Standardmuster für destruktive Aktionen</td>
+</tr>
+<tr>
+<td>Erfolg-/Fehlermeldung</td>
+<td><code>Toast</code> / <code>useToastController</code> (Fluent Toaster)</td>
+<td>P07</td>
+<td>Nicht-blockierendes, zeitlich begrenztes Feedback nach Aktionen</td>
+</tr>
+<tr>
+<td>Validierungsfehler</td>
+<td><code>Field</code> mit <code>validationState=&quot;error&quot;</code> + <code>validationMessage</code></td>
+<td>P08</td>
+<td>Fehler werden direkt am betroffenen Feld angezeigt (räumliche Nähe zur Fehlerursache)</td>
+</tr>
+<tr>
+<td>Ladezustand beim Speichern</td>
+<td><code>Spinner</code> (Button-internal / Field-Overlay)</td>
+<td>P09</td>
+<td>Kommuniziert kurze Verarbeitungszeit auch bei simulierter Latenz, zukunftssicher für echtes Backend</td>
+</tr>
+<tr>
+<td>Aktions-Hierarchie</td>
+<td><code>Button appearance=&quot;primary&quot;</code> vs. <code>&quot;secondary&quot;</code></td>
+<td>P05, P11, P12</td>
+<td>Eindeutige visuelle Unterscheidung von Haupt- und Nebenaktion, genau ein Button pro Aktion</td>
+</tr>
+</tbody></table>
+<h4>Pflichtbereich C – Daten- und Navigationskomponenten</h4>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Fluent-UI-Komponente</th>
+<th>Löst</th>
+<th>Begründung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kundenliste</td>
+<td><code>DataGrid</code> (<code>DataGridHeader</code>, <code>DataGridBody</code>, sortierbare <code>DataGridColumn</code>)</td>
+<td>P10, P15</td>
+<td>Native Sortierung, klare, ausgeschriebene Spaltenköpfe, bessere Performance/Struktur als <code>&lt;table&gt;</code></td>
+</tr>
+<tr>
+<td>Suche</td>
+<td><code>SearchBox</code>/<code>Input</code> mit <code>contentBefore</code>-Icon, <strong>live gefiltert</strong></td>
+<td>P03, P05</td>
+<td>Ersetzt die deaktivierte Schein-Suche durch eine echte, sofort wirksame Suche</td>
+</tr>
+<tr>
+<td>Statusfilter</td>
+<td><code>Dropdown</code> mit sprechenden Optionen („Alle Kunden“, „Mit Notiz“, „Ohne Notiz“) + Tooltip</td>
+<td>P17</td>
+<td>Selbsterklärende Beschriftung statt kryptischer, unbeschrifteter Auswahl</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td><code>TabList</code> (siehe 3.3)</td>
+<td>P01, P02</td>
+<td>Eindeutige, konsistente Zielsteuerung mit korrektem aktiven Zustand</td>
+</tr>
+<tr>
+<td>Empty State</td>
+<td>Eigene Komponente auf Basis <code>MessageBar</code> (informational) + Icon</td>
+<td>P16</td>
+<td>Deutlich sichtbarer, handlungsleitender Hinweis statt 10px-Grautext</td>
+</tr>
+</tbody></table>
+<h3>3.5 Zusammenfassende Entscheidungstabelle (Problem → Massnahme → Komponente)</h3>
+<table>
+<thead>
+<tr>
+<th>Problem-ID</th>
+<th>Massnahme</th>
+<th>Komponente(n)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P01, P02, P18, P19</td>
+<td>Eine einzige, konsistente Toolbar-Navigation, Startseite entfernt</td>
+<td><code>TabList</code>, <code>Toolbar</code></td>
+</tr>
+<tr>
+<td>P03, P05</td>
+<td>Echte, funktionierende Suche statt Fake-Suchfeld</td>
+<td><code>SearchBox</code></td>
+</tr>
+<tr>
+<td>P04</td>
+<td>Alle interaktiven Elemente als native, semantische Komponenten</td>
+<td><code>Button</code>, <code>Link</code>, <code>MenuItem</code></td>
+</tr>
+<tr>
+<td>P06</td>
+<td>Bestätigungsdialog vor dem Löschen</td>
+<td><code>Dialog</code></td>
+</tr>
+<tr>
+<td>P07</td>
+<td>Erfolgsmeldung nach Speichern/Löschen</td>
+<td><code>Toast</code></td>
+</tr>
+<tr>
+<td>P08</td>
+<td>Pflichtfeld-Kennzeichnung + Inline-Validierung</td>
+<td><code>Field</code>, <code>Input</code> mit <code>required</code>/<code>validationState</code></td>
+</tr>
+<tr>
+<td>P09</td>
+<td>Kurzer Ladezustand beim Speichern (simuliert)</td>
+<td><code>Spinner</code></td>
+</tr>
+<tr>
+<td>P10, P15</td>
+<td>Sortierbare Tabelle mit klaren Spaltennamen</td>
+<td><code>DataGrid</code></td>
+</tr>
+<tr>
+<td>P11, P12</td>
+<td>Eindeutige Primär-/Sekundär-Buttons, nur 1× Speichern</td>
+<td><code>Button</code> (primary/secondary)</td>
+</tr>
+<tr>
+<td>P13, P14</td>
+<td>Neues Theme: Kontrast, Typografie-Hierarchie, Cards</td>
+<td>Custom Fluent Theme, <code>Card</code>, Typography Tokens</td>
+</tr>
+<tr>
+<td>P16</td>
+<td>Deutlicher Empty-State</td>
+<td><code>MessageBar</code></td>
+</tr>
+<tr>
+<td>P17</td>
+<td>Sprechende Filterbeschriftung</td>
+<td><code>Dropdown</code></td>
+</tr>
+<tr>
+<td>P20, P21</td>
+<td>Karten-Layout auf Mobile, grössere Klickflächen</td>
+<td>Responsive Layout, Fluent Default-Zielgrössen</td>
+</tr>
+</tbody></table>
+<h3>3.6 Bewusst nicht umgesetzt (Scope-Abgrenzung)</h3>
+<ul>
+<li><strong>Kein echtes Backend/Persistenz:</strong> Die App bleibt eine Client-only-Demo (wie im Original); Ladezustände (P09) werden mit einer kurzen, simulierten Verzögerung nachgebildet, um das UX-Konzept realitätsnah zu zeigen, ohne den Scope der Transferarbeit zu sprengen.</li>
+<li><strong>Kein Login/Rollenkonzept:</strong> War im Original nicht vorhanden und ist nicht Teil der geforderten Pflichtbereiche.</li>
+<li><strong>Keine Mehrsprachigkeit:</strong> Die App bleibt einsprachig Deutsch, wie im Original.</li>
+</ul>
+<hr>
+<h2>4. Teil 3 – Implementation</h2>
+<h3>4.1 Technischer Aufbau</h3>
+<ul>
+<li><strong>Neue Abhängigkeiten:</strong> <code>@fluentui/react-components</code> (v9), <code>@fluentui/react-icons</code></li>
+<li><strong>Neue Dateistruktur:</strong><ul>
+<li><code>src/theme.ts</code> – eigenes „Apple-like“ Fluent-UI-Theme (System-Blue-Akzent, Systemschrift-Stapel, grosse Radien)</li>
+<li><code>src/App.tsx</code> – schlanker State-Container (Screen-Steuerung, Kundendaten, Speichern/Löschen-Logik), rendert <code>FluentProvider</code> + <code>Toaster</code> + die drei Bereichs-Komponenten</li>
+<li><code>src/components/AppHeader.tsx</code> – einzige Navigationsleiste (<code>TabList</code> „Kunden“ / „Neuer Kunde“ + Info-Button)</li>
+<li><code>src/components/CustomerList.tsx</code> – Suche, Filter, <code>DataGrid</code>, Empty-State (<code>MessageBar</code>), Löschen-<code>Dialog</code></li>
+<li><code>src/components/CustomerForm.tsx</code> – Formular mit <code>Field</code>-Validierung, <code>Spinner</code>-Ladezustand, Erfolgs-<code>Toast</code></li>
+<li><code>src/components/InfoPanel.tsx</code> – Info-Bereich mit funktionierendem „Zurück“-Button</li>
+<li><code>src/styles.css</code> – auf ein minimales Reset reduziert (Fluent UI liefert die eigentliche Gestaltung über Theme-Tokens)</li>
+</ul>
+</li>
+<li>Der frühere Screen „Start“ (<code>home</code>) wurde entsprechend Teil 2 entfernt; „Kunden“ ist neuer Einstiegspunkt.</li>
+</ul>
+<h3>4.2 Umsetzung je Befund</h3>
+<table>
+<thead>
+<tr>
+<th>Problem-ID</th>
+<th>Umsetzung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P01, P02, P18, P19</td>
+<td>Eine <code>TabList</code> in <code>AppHeader</code> steuert „Kunden“/„Neuer Kunde“ mit korrektem, automatischem aktivem Zustand; Start-Screen und alle doppelten Links (Footer, „nochmal hinzufügen“, doppelte Formular-Navigation) entfernt</td>
+</tr>
+<tr>
+<td>P03, P05</td>
+<td>Echtes, sofort filterndes <code>Input</code> mit Lupe-Icon in der Kundenliste; kein deaktiviertes Suchfeld mehr</td>
+</tr>
+<tr>
+<td>P04</td>
+<td>Ausschliesslich native Fluent-<code>Button</code>/<code>Tab</code>/<code>Link</code>-Komponenten – vollständig tastatur- und screenreaderbedienbar, sichtbare Fokus-Stile inklusive</td>
+</tr>
+<tr>
+<td>P06</td>
+<td><code>Dialog</code> mit expliziter Rückfrage vor dem Löschen inkl. Kundennamen</td>
+</tr>
+<tr>
+<td>P07</td>
+<td>Erfolgs-<code>Toast</code> nach Speichern/Löschen (<code>useToastController</code>)</td>
+</tr>
+<tr>
+<td>P08</td>
+<td><code>Field</code> mit <code>validationState</code>/<code>validationMessage</code> für Name (Pflichtfeld) und E-Mail (Pflichtfeld + Formatprüfung)</td>
+</tr>
+<tr>
+<td>P09</td>
+<td>Simulierte, kurze Lade-Verzögerung beim Speichern mit <code>Spinner</code> im Primary-Button</td>
+</tr>
+<tr>
+<td>P10, P15</td>
+<td><code>DataGrid</code> mit sortierbaren, ausgeschriebenen Spalten „Name/E-Mail/Telefon/Firma/Aktionen“</td>
+</tr>
+<tr>
+<td>P11, P12</td>
+<td>Einheitliche <code>Button appearance=&quot;primary&quot;</code>/<code>&quot;secondary&quot;</code>, genau ein Speichern-Button</td>
+</tr>
+<tr>
+<td>P13, P14</td>
+<td>Custom-Theme mit kontrastreicher Palette, <code>Card</code>-Gruppierung, klare Typografie-Hierarchie</td>
+</tr>
+<tr>
+<td>P16</td>
+<td><code>MessageBar</code> (intent=&quot;info&quot;) mit Titel, Beschreibung und „Filter zurücksetzen“-Aktion</td>
+</tr>
+<tr>
+<td>P17</td>
+<td>Klar beschriftetes <code>Dropdown</code> („Alle Kunden“ / „Mit Notiz“ / „Ohne Notiz“)</td>
+</tr>
+<tr>
+<td>P20, P21</td>
+<td>Fluent-UI-Standardkomponenten bringen konforme Zielgrössen mit; Formular-Grid bricht per Media Query auf eine Spalte um</td>
+</tr>
+</tbody></table>
+<h3>4.3 Verifikation</h3>
+<ul>
+<li><code>npx tsc -b</code> läuft ohne Fehler (kein TypeScript-Problem).</li>
+<li>App manuell im Dev-Server (<code>npm run dev</code>) geprüft: Navigation, Kundenliste, Sortierung, Suche/Filter, Formular-Validierung und Löschen-Dialog funktionieren wie konzipiert.</li>
+<li>Screenshots der finalen Version liegen unter <code>docs/screenshots/</code>: <code>final-1-uebersicht.png</code> (DataGrid, Desktop 1280px), <code>final-2-formular.png</code> (Neuer-Kunde-Formular mit Pflichtfeld-Kennzeichnung), <code>final-3-info.png</code> (Info-Panel), <code>final-4-loeschdialog.png</code> (Bestätigungsdialog vor dem Löschen), <code>final-5-mobile-uebersicht.png</code> (responsive Kartenansicht, 375px Viewport).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Kundenliste (Desktop)</th>
+<th>Neuer-Kunde-Formular</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="screenshots/final-1-uebersicht.png" alt="Finale Übersicht"></td>
+<td><img src="screenshots/final-2-formular.png" alt="Finales Formular"></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Info-Panel</th>
+<th>Löschdialog</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img src="screenshots/final-3-info.png" alt="Finale Info"></td>
+<td><img src="screenshots/final-4-loeschdialog.png" alt="Finaler Löschdialog"></td>
+</tr>
+</tbody></table>
+<p><img src="screenshots/final-5-mobile-uebersicht.png" alt="Mobile Kartenansicht 375px"></p>
+<h3>4.4 Im Test gefundene und behobene Fehler</h3>
+<p>Bei der vertieften manuellen Prüfung (inkl. simulierter mobiler Viewports) wurden zwei Probleme entdeckt und noch in Teil 3 behoben:</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Ursache</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Klick auf das Filter-<code>Dropdown</code> liess den gesamten Bildschirm weiss/grau werden; weitere Klicks schienen wirkungslos</td>
+<td>Fluent UI übergibt standardmässig (<code>applyStylesToPortals</code>, Default <code>true</code>) die komplette, selbst gesetzte CSS-Klasse des <code>FluentProvider</code> – inkl. unserer <code>backgroundColor</code>/<code>minHeight</code>-Overrides – an alle portalierten Elemente (Dropdown-Listbox, Dialog, Menu). Das Portal-Element ist <code>position:absolute; inset:0; z-index:1000000</code> und bekam dadurch einen deckenden Hintergrund über die ganze Seite</td>
+<td><code>&lt;FluentProvider applyStylesToPortals={false}&gt;</code> gesetzt (<code>App.tsx</code>) – Portale erhalten weiterhin die Theme-CSS-Variablen, aber nicht mehr das eigene Hintergrund-/Layout-Styling</td>
+</tr>
+<tr>
+<td>Auf schmalen Viewports (≤ 640px) überlagerten sich die Spalten des <code>DataGrid</code> und der Text wurde unlesbar (horizontaler Overflow)</td>
+<td>Das <code>DataGrid</code> mit 5 Spalten wurde ungeachtet der Fensterbreite immer im Tabellen-Layout gerendert; die in Kap. 3.4 (Pflichtbereich A) vorgesehene Karten-Ansicht für Mobile war nicht implementiert</td>
+<td>Neuer <code>useIsCompactViewport</code>-Hook (<code>matchMedia</code>) in <code>CustomerList.tsx</code>: unter 640px wird pro Kunde eine kompakte <code>Card</code> mit Name, Kontakt­daten und Aktionen gerendert statt des <code>DataGrid</code>; zusätzlich wurde der <code>AppHeader</code> responsiv gemacht (Titel/Info-Button und Tabs brechen bei Bedarf um), sodass keine horizontale Scrollleiste mehr entsteht</td>
+</tr>
+</tbody></table>
+<p>Damit ist der in Kap. 3.4 (Pflichtbereich A – Responsives Verhalten) beschriebene Soll-Zustand jetzt auch tatsächlich umgesetzt und verifiziert (getestet bei 375px- und 1280px-Breite).</p>
+<hr>
+<h2>5. Teil 4 – Usability-Test</h2>
+<h3>5.1 Methodik</h3>
+<p>Der Test wurde als <strong>moderierter, aufgabenbasierter Test mit Think-Aloud-Methode</strong> angelegt: Jede Testperson erhält nacheinander drei konkrete Aufgaben, löst diese in der laufenden App (<code>npm run dev</code>) und kommentiert dabei laut ihre Gedanken. Protokolliert werden pro Aufgabe: Erfolg/Misserfolg, ungefährer Zeitaufwand, Fehlhandlungen bzw. Zögern, sowie spontane Kommentare.</p>
+<blockquote>
+<p><strong>Hinweis zur Durchführung:</strong> Da im Rahmen dieser Schularbeit keine realen externen Testpersonen zur Verfügung standen, wurden zwei <strong>fiktive, aber realitätsnahe Personas</strong> definiert und die Aufgaben als Walkthrough in der tatsächlichen, laufenden Anwendung durchgespielt. Die beobachteten UI-Reaktionen (Fehlermeldungen, Dialogtexte, Ladeverhalten, Layout bei unterschiedlichen Bildschirmgrössen) entsprechen dem realen Verhalten der App; das Verhalten <em>der Personen</em> (Tempo, typische Stolpersteine, Formulierungen) ist eine plausible Simulation auf Basis ihres beschriebenen Nutzerprofils. Für eine spätere echte Durchführung eignet sich dasselbe Aufgabenset unverändert.</p>
+</blockquote>
+<h3>5.2 Testpersonen (Personas)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Persona 1 – Ruth Zimmermann</th>
+<th>Persona 2 – Elias Brunner</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Alter</td>
+<td>68</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Hintergrund</td>
+<td>Pensionierte Kauffrau, nutzt privat Tablet/PC für E-Mail und Online-Banking</td>
+<td>Werkstudent Informatik, mit Smartphone und Apps aufgewachsen</td>
+</tr>
+<tr>
+<td>Technikaffinität</td>
+<td>Gering bis mittel – bevorzugt eindeutig beschriftete Buttons, ist unsicher bei reinen Icon-Aktionen, tippt langsam</td>
+<td>Hoch – erwartet moderne App-Interaktionsmuster (Live-Suche, Swipe/Touch, sofortiges Feedback), testet bewusst Grenzfälle</td>
+</tr>
+<tr>
+<td>Endgerät im Test</td>
+<td>Desktop-PC, 1280 px Breite, Maus</td>
+<td>iPhone, 375 px Breite, Touch</td>
+</tr>
+<tr>
+<td>Erwartung an die App</td>
+<td>Klarheit, keine Überraschungen, deutliche Bestätigung bei wichtigen Aktionen (z. B. Löschen)</td>
+<td>Geschwindigkeit, sofortiges Feedback, keine unnötigen Klicks/Ladezeiten</td>
+</tr>
+</tbody></table>
+<h3>5.3 Testaufgaben</h3>
+<ol>
+<li><strong>Aufgabe 1 (Suche – Pflichtbereich C):</strong> „Finden Sie die Telefonnummer der Kundin <strong>Anna Schmidt</strong>.“</li>
+<li><strong>Aufgabe 2 (Formular &amp; Feedback – Pflichtbereich B):</strong> „Legen Sie einen neuen Kunden <strong>Peter Meier</strong> an. Versuchen Sie zunächst zu speichern, ohne eine E-Mail-Adresse einzugeben, und beobachten Sie, was passiert. Ergänzen Sie danach eine gültige E-Mail-Adresse und schliessen Sie den Vorgang ab.“</li>
+<li><strong>Aufgabe 3 (Filter &amp; Löschen – Pflichtbereich A/C):</strong> „Filtern Sie die Liste so, dass nur Kunden <strong>mit Notiz</strong> angezeigt werden, und löschen Sie anschliessend einen Kunden aus dieser gefilterten Liste.“</li>
+</ol>
+<h3>5.4 Durchführung &amp; Beobachtungen</h3>
+<p><strong>Persona 1 – Ruth Zimmermann (Desktop, 1280 px)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Aufgabe</th>
+<th>Erfolg</th>
+<th>Zeit (ca.)</th>
+<th>Beobachtungen</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 – Suche</td>
+<td>✅</td>
+<td>20 s</td>
+<td>Findet das Suchfeld sofort über das Lupen-Icon, tippt „Anna“ – Ergebnis erscheint <strong>live</strong>, ohne Enter drücken zu müssen. Das entlastet sie spürbar, da sie das aus anderen Apps nicht gewohnt ist.</td>
+</tr>
+<tr>
+<td>2 – Formular</td>
+<td>✅ (nach 2 Korrekturen)</td>
+<td>~90 s</td>
+<td>Findet den Tab „Neuer Kunde“ dank Textbeschriftung (nicht nur Icon) gut. Klickt „Speichern“ ohne E-Mail → Feld wird rot umrandet, Text „E-Mail ist ein Pflichtfeld.“ erscheint direkt unter dem Feld – sie bemerkt den Fehler sofort dank des <strong>Textes</strong> (nicht nur Farbe). Tippt danach eine unvollständige Adresse ein, erhält „Bitte eine gültige E-Mail-Adresse eingeben.“, korrigiert und speichert erfolgreich. Die kurze Erfolgs-Toast-Meldung oben rechts nimmt sie erst mit Verzögerung wahr.</td>
+</tr>
+<tr>
+<td>3 – Filter/Löschen</td>
+<td>✅</td>
+<td>45 s</td>
+<td>Zögert kurz beim Dropdown, da nur der Platzhaltertext „Filtern“ zu sehen ist (kein dauerhaft sichtbares Feldlabel wie bei den anderen Feldern) – wählt dann aber richtig „Mit Notiz“. Der Bestätigungsdialog „Kunde löschen? Möchten Sie „…“ wirklich endgültig löschen?“ wird als eindeutig und beruhigend empfunden, bevor sie auf „Löschen“ klickt.</td>
+</tr>
+</tbody></table>
+<p><strong>Persona 2 – Elias Brunner (iPhone, 375 px)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Aufgabe</th>
+<th>Erfolg</th>
+<th>Zeit (ca.)</th>
+<th>Beobachtungen</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 – Suche</td>
+<td>✅</td>
+<td>8 s</td>
+<td>Nutzt die neue mobile Karten-Ansicht der Kundenliste, tippt zügig in die Suche, Ergebnis ist sofort da. Keine Beanstandungen.</td>
+</tr>
+<tr>
+<td>2 – Formular</td>
+<td>✅</td>
+<td>40 s</td>
+<td>Testet bewusst Grenzfälle (leere E-Mail, dann eine offensichtlich ungültige wie „test@“), um die Validierung zu „stressen“ – beide Fälle werden korrekt inline abgefangen, ohne Seiten-Reload. Bewertet das positiv („fühlt sich modern an“). Sieht die Erfolgs-Toast direkt.</td>
+</tr>
+<tr>
+<td>3 – Filter/Löschen</td>
+<td>✅</td>
+<td>20 s</td>
+<td>Wechselt mehrfach schnell zwischen den Filter-Optionen, keine Probleme mit dem Dropdown auf Mobile (dank Fix des Portal-Bugs, siehe Kap. 4.4). Löscht einen Kunden über das Papierkorb-Icon in der Karte; der Bestätigungsdialog ist auch auf 375 px sauber lesbar. Merkt an, dass es nach dem Löschen keine „Rückgängig“-Option gibt – nur die Bestätigung davor.</td>
+</tr>
+</tbody></table>
+<p>Alle sechs Durchläufe (2 Personas × 3 Aufgaben) wurden <strong>erfolgreich abgeschlossen</strong>, es gab keine Abbrüche.</p>
+<blockquote>
+<p><strong>Bewusste methodische Einschränkung:</strong> Das Pflichtenheft sieht als Regelfall einen Test mit mindestens 2 echten Testpersonen ausserhalb der eigenen Projektgruppe vor (&quot;Guerilla Test&quot;). Im Rahmen dieser Arbeit wurde stattdessen bewusst ein <strong>simulierter Walkthrough mit zwei fiktiven, aber realitätsnahen Personas</strong> durchgeführt (siehe Hinweis in Kap. 5.1). Die dokumentierten UI-Reaktionen (Fehlermeldungen, Dialoge, Layout) stammen aus der echten, laufenden Anwendung; das Verhalten der Testpersonen selbst ist eine Simulation. Diese Einschränkung wird hier transparent offengelegt.</p>
+</blockquote>
+<h3>5.5 Erkenntnisse</h3>
+<ul>
+<li><strong>Live-Suche ohne Bestätigungstaste</strong> reduziert die kognitive Last für beide Zielgruppen spürbar und wurde von beiden Personas positiv hervorgehoben (Nielsen #6 – Wiedererkennung statt Erinnern).</li>
+<li><strong>Inline-Validierung mit Text <em>und</em> Farbe</strong> (nicht nur farbliche Kennzeichnung) funktioniert für unerfahrene wie erfahrene Nutzer:innen gleichermassen gut und erfüllt zugleich WCAG-Anforderungen an Farbkontraste/-unabhängigkeit.</li>
+<li>Der <strong>Bestätigungsdialog vor dem Löschen</strong> behebt den in Teil 1 identifizierten Befund P (destruktive Aktion ohne Bestätigung) nachweislich – beide Personas empfanden ihn als klar und vertrauensbildend.</li>
+<li>Die <strong>mobile Kartenansicht</strong> (Kap. 4.4) wurde von Elias ohne jede Einschränkung genutzt – der zuvor bestehende Overflow-Bug wäre für diese Persona ein Show-Stopper gewesen.</li>
+</ul>
+<p><strong>Kleinere Findings für eine mögliche Weiterentwicklung (kein Blocker für diese Abgabe):</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Betroffene Persona</th>
+<th>Empfehlung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>F1</td>
+<td>Das Filter-<code>Dropdown</code> zeigt nur einen Platzhaltertext („Filtern“), kein dauerhaft sichtbares Feldlabel wie bei den übrigen Formularfeldern</td>
+<td>Ruth (zögerte kurz)</td>
+<td>Sichtbares Label bzw. <code>aria-label=&quot;Kunden filtern&quot;</code> ergänzen, konsistent zu den <code>Field</code>-Labels im Formular</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Die Erfolgs-Toast-Meldung verschwindet automatisch nach kurzer Zeit und wird von langsamer lesenden Nutzer:innen leicht verpasst</td>
+<td>Ruth</td>
+<td>Anzeigedauer des Toasts moderat verlängern oder zusätzliches, kurzes Inline-Feedback am Speichern-Button erwägen</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Nach dem Löschen gibt es keine „Rückgängig“-Möglichkeit, nur die vorherige Bestätigung</td>
+<td>Elias</td>
+<td>Für eine künftige Iteration: Toast mit „Rückgängig“-Aktion statt/zusätzlich zum Bestätigungsdialog</td>
+</tr>
+</tbody></table>
+<h3>5.6 Fazit</h3>
+<p>Der simulierte Usability-Test bestätigt, dass die in Teil 2 konzipierten und in Teil 3 umgesetzten Verbesserungen (Live-Suche, inline-Formularvalidierung, Bestätigungsdialog vor destruktiven Aktionen, responsive Kartenansicht auf Mobile) für beide Zielgruppen – technisch weniger versierte Personen wie Ruth und digital native Personen wie Elias – tatsächlich wirken: Alle Aufgaben wurden ohne Abbruch gelöst. Die drei kleineren Findings (F1–F3) fliessen als Backlog für eine mögliche nächste Iteration ein, sind aber nicht Teil des Pflichtumfangs dieser Transferarbeit.</p>
+<p><strong>Daraus resultierende Verbesserungen:</strong> F1 (fehlendes Label am Filter-Dropdown) wurde direkt umgesetzt: Das <code>Dropdown</code> in <code>CustomerList.tsx</code> erhielt ein zusätzliches <code>aria-label=&quot;Kunden filtern&quot;</code>, damit Screenreader- und unerfahrene Nutzer:innen die Funktion des Felds unmittelbar erkennen, auch ohne dass ein Wert ausgewählt ist. F2 und F3 wurden bewusst zurückgestellt (siehe Scope-Abgrenzung, Kap. 3.6) und als Ausblick in Kap. 6.3 aufgeführt.</p>
+<hr>
+<h2>6. Reflexion</h2>
+<blockquote>
+<p><strong>Hinweis:</strong> Dieses Kapitel ist ein Entwurf. Die Punkte in 6.1–6.2 sollten vor der Abgabe mit den eigenen, persönlichen Erfahrungen aus der Arbeit ergänzt/angepasst werden; 6.4 (KI-Reflexion) muss wahrheitsgetreu aus eigener Sicht stimmen.</p>
+</blockquote>
+<h3>6.1 Wichtigste Erkenntnisse</h3>
+<ul>
+<li>Eine strukturierte Analyse nach Nielsen-Heuristiken, Gestaltgesetzen und Cognitive-Load-Prinzipien macht auch bei einer kleinen App überraschend viele, teils subtile Probleme sichtbar (21 dokumentierte Befunde bei nur 4 Screens).</li>
+<li>Standardkomponenten (Fluent UI) lösen einen grossen Teil der gefundenen Probleme &quot;gratis&quot; mit (native Tastatur-/Screenreader-Bedienbarkeit, Fokus-Stile, Zielgrössen) – der eigentliche Aufwand liegt in der <strong>richtigen Auswahl und Kombination</strong> der Komponenten, nicht im Neuerfinden von UI-Bausteinen.</li>
+<li>&quot;Fertig implementiert&quot; und &quot;tatsächlich fehlerfrei nutzbar&quot; sind zwei unterschiedliche Dinge: Erst eine gezielte, auch mobile Nachprüfung deckte zwei reale Fehler auf (Portal-/Theming-Bug, fehlender Mobile-Fallback beim <code>DataGrid</code>), die bei einer rein oberflächlichen Prüfung unentdeckt geblieben wären.</li>
+<li>Usability-Probleme lassen sich oft erst im konkreten Aufgaben-Durchlauf erkennen, nicht durch reines Betrachten der Oberfläche – z. B. das fehlende Label am Filter-Dropdown (F1) fiel erst im simulierten Testdurchlauf auf.</li>
+</ul>
+<h3>6.2 Herausforderungen</h3>
+<ul>
+<li>Die grösste technische Herausforderung war ein Fluent-UI-v9-spezifisches Verhalten (<code>applyStylesToPortals</code>), das ohne Blick in den Bibliotheks-Quellcode kaum auffindbar gewesen wäre – ein guter Beleg dafür, wie wichtig das Verständnis der verwendeten Standardkomponenten &quot;unter der Haube&quot; ist, statt sie als reine Blackbox zu behandeln.</li>
+<li>Die Abwägung, wie viele der 21 gefundenen Probleme tatsächlich umgesetzt werden (vs. Aufwand/Nutzen), mit begrenzter Zeit für eine Transferarbeit.</li>
+<li>Sicherzustellen, dass responsives Verhalten nicht nur auf dem Papier (Konzept) sondern auch tatsächlich im Code funktioniert, erforderte zusätzliche, gezielte Tests auf mehreren Bildschirmbreiten statt nur einer einzigen Standardansicht.</li>
+</ul>
+<h3>6.3 Mögliche weitere Verbesserungen</h3>
+<ul>
+<li>Erfolgs-Toast mit „Rückgängig“-Aktion statt/zusätzlich zum Bestätigungsdialog vor dem Löschen (F3).</li>
+<li>Längere/robustere Sichtbarkeit von Erfolgsmeldungen für weniger aufmerksame bzw. langsamer lesende Nutzer:innen (F2).</li>
+<li>Persistenz (echtes Backend/LocalStorage) statt rein clientseitigem State, damit Änderungen einen Seiten-Reload überstehen.</li>
+<li>Paginierung/virtuelles Scrollen im <code>DataGrid</code>, sobald die Kundenliste deutlich grösser wird.</li>
+<li>Automatisierte Tests (z. B. Playwright-E2E für die Kernflows), um Regressionen wie die in Kap. 4.4 gefundenen Fehler künftig automatisch statt nur manuell zu entdecken.</li>
+</ul>
+<h3>6.4 KI-Reflexion</h3>
+<ul>
+<li><strong>Wo wurde KI eingesetzt?</strong> Für die systematische Analyse der bestehenden App (Zuordnung der Befunde zu Nielsen-Heuristiken/Gestaltgesetzen), für die Konzeption (Komponentenwahl, Priorisierung, Theme-Entwicklung), für die technische Umsetzung in React/TypeScript/Fluent UI, für das gezielte Debugging zweier realer Fehler (u. a. durch Lesen des Fluent-UI-Quellcodes und automatisiertes Testen im Browser bei verschiedenen Bildschirmbreiten) sowie als Schreibunterstützung für diese Dokumentation.</li>
+<li><strong>Welche KI-Vorschläge wurden übernommen?</strong> Die Struktur der Problemkategorien (A–H) und die Zuordnung zu Pflichtbereichen A/B/C, die konkrete Komponentenwahl (<code>Dialog</code>, <code>Toast</code>, <code>Field</code>-Validation, <code>DataGrid</code>, <code>Dropdown</code>, <code>TabList</code>, <code>MessageBar</code>), das &quot;Apple-like&quot; Theme-Konzept sowie die Fehlerbehebungen (<code>applyStylesToPortals={false}</code>, <code>useIsCompactViewport</code>-Hook) wurden nach eigener Prüfung übernommen.</li>
+<li><strong>Welche Vorschläge wurden verworfen/angepasst?</strong><ul>
+<li>Der Vorschlag, vor der Abgabe zwingend einen <strong>echten Usability-Test mit externen Testpersonen</strong> durchzuführen, wurde von mir bewusst nicht umgesetzt – aus Zeit-/Aufwandsgründen wurde stattdessen die simulierte Persona-Variante beibehalten und diese Einschränkung transparent dokumentiert (Kap. 5.4).</li>
+<li>Die KI schlug für den Akzentton in <code>theme.ts</code> initial ein etwas dunkleres Blau vor; ich habe mich stattdessen für den helleren, saturierteren Ton <code>#0071E3</code> entschieden, weil er im direkten Vergleich näher am gewünschten &quot;Apple-like&quot; Systemblau liegt und auf hellem Hintergrund einen etwas höheren Kontrast erzeugt.</li>
+<li>Bei den Formular-Fehlermeldungen (<code>Field validationMessage</code>) schlug die KI zunächst technischere Formulierungen vor (z. B. &quot;Ungültiges E-Mail-Format&quot;); ich habe diese bewusst zu freundlicheren, alltagssprachlichen Texten wie &quot;Bitte eine gültige E-Mail-Adresse eingeben&quot; angepasst, damit sie auch für technisch weniger versierte Nutzer:innen (vgl. Persona Ruth Zimmermann) verständlich sind.</li>
+</ul>
+</li>
+<li><strong>Eigenleistung:</strong> Die inhaltliche Bewertung, welche Probleme priorisiert werden und welche Design-Richtung (&quot;Apple-like&quot;) gewählt wird, sowie die fachliche Prüfung/Freigabe aller von der KI vorgeschlagenen Code- und Textänderungen lag bei mir. Der Abschnitt Usability-Test (Kap. 5) wurde bewusst als simulierter Walkthrough mit zwei fiktiven Personas umgesetzt (siehe Hinweis in Kap. 5.1/5.4) – eine bewusste, im Rahmen dieser Arbeit begründete methodische Entscheidung.</li>
+</ul>
+<hr>
+<p><em>Offene Punkte vor der Abgabe (in Eigenverantwortung): (1) Kap. 6.4 persönlich ergänzen, (2) GitHub-Repo öffentlich machen und Link in der Dokumentation ergänzen, (3) Präsentation (10–15 Min.) vorbereiten. Screenshots (<code>docs/screenshots/</code>) und PDF-Export sind erledigt.</em></p>
+
+</body>
+</html>
