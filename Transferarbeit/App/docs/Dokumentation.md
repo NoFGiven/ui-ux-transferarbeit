@@ -2,6 +2,7 @@
 
 **Thema:** UX-Analyse und Verbesserung einer bestehenden Kundenverwaltungs-App
 **Fach:** UI/UX – Dozent: Roman Camenzind, TEKO Luzern
+**GitHub-Repository (öffentlich):** https://github.com/NoFGiven/ui-ux-transferarbeit (Branch `transferarbeit-fabio`)
 
 > Dieses Dokument wird über den gesamten Verlauf der Transferarbeit weitergeschrieben (Teil 1–4). Enthalten: **Ausgangslage**, **Teil 1 – Analyse**, **Teil 2 – Konzeption**, **Teil 3 – Implementation** und **Teil 4 – Usability-Test**.
 
@@ -506,4 +507,4 @@ Der simulierte Usability-Test bestätigt, dass die in Teil 2 konzipierten und in
 
 ---
 
-*Offene Punkte vor der Abgabe (in Eigenverantwortung): (1) Kap. 6.4 persönlich ergänzen, (2) GitHub-Repo öffentlich machen und Link in der Dokumentation ergänzen, (3) Präsentation (10–15 Min.) vorbereiten. Screenshots (`docs/screenshots/`) und PDF-Export sind erledigt.*
+*Offene Punkte vor der Abgabe (in Eigenverantwortung): (1) Kap. 6.4 persönlich ergänzen, (2) Präsentation (10–15 Min.) vorbereiten. Screenshots (`docs/screenshots/`), PDF-Export und öffentliches GitHub-Repo sind erledigt.*
